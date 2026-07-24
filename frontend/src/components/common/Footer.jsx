@@ -43,10 +43,10 @@ export const Footer = () => {
           <div>
             <h4 className="text-xs font-bold uppercase tracking-wider text-gray-900 dark:text-gray-100 mb-4">Bonus Tools</h4>
             <ul className="space-y-2 text-xs text-gray-600 dark:text-gray-400">
-              <li><Link to="/bonus-tools" className="hover:text-brand-500 transition-colors">AI Interview Prep</Link></li>
-              <li><Link to="/bonus-tools" className="hover:text-brand-500 transition-colors">LinkedIn Optimizer</Link></li>
-              <li><Link to="/bonus-tools" className="hover:text-brand-500 transition-colors">Career Roadmap Generator</Link></li>
-              <li><Link to="/bonus-tools" className="hover:text-brand-500 transition-colors">Portfolio Generator</Link></li>
+              <li><Link to="/bonus-tools?tab=interview" className="hover:text-brand-500 transition-colors">AI Interview Prep</Link></li>
+              <li><Link to="/bonus-tools?tab=linkedin" className="hover:text-brand-500 transition-colors">LinkedIn Optimizer</Link></li>
+              <li><Link to="/bonus-tools?tab=roadmap" className="hover:text-brand-500 transition-colors">Career Roadmap Generator</Link></li>
+              <li><Link to="/bonus-tools?tab=portfolio" className="hover:text-brand-500 transition-colors">Portfolio Generator</Link></li>
             </ul>
           </div>
 
