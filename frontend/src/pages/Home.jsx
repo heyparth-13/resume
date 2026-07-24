@@ -203,15 +203,101 @@ export const Home = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {TEMPLATE_LIST.slice(0, 4).map((tpl) => (
-            <div key={tpl.id} className="glass-card p-5 rounded-2xl space-y-3 group">
-              <div className="h-44 bg-gray-100 dark:bg-gray-800 rounded-xl flex items-center justify-center p-4 border border-dashed border-gray-300 dark:border-gray-700">
-                <FileText className="w-10 h-10 text-brand-500 group-hover:scale-110 transition-transform" />
+            <div key={tpl.id} className="glass-card p-5 rounded-2xl space-y-3 group hover:border-brand-500/50 transition-all duration-300 hover:shadow-xl flex flex-col justify-between">
+              
+              <div className="space-y-3">
+                {/* Visual Mini Resume Mockup Box */}
+                <div className="h-48 bg-white dark:bg-gray-900 rounded-xl overflow-hidden relative border border-gray-200 dark:border-gray-700/80 p-2.5 shadow-inner group-hover:border-brand-500/60 transition-all">
+                  
+                  {tpl.id === 'ats-professional' && (
+                    <div className="h-full flex flex-col justify-between text-[5px] text-gray-700 dark:text-gray-300 font-sans">
+                      <div className="text-center border-b border-blue-600 pb-1 space-y-0.5">
+                        <div className="h-1.5 w-16 bg-blue-600 rounded mx-auto"></div>
+                        <div className="h-1 w-20 bg-gray-400 rounded mx-auto"></div>
+                      </div>
+                      <div className="space-y-1 my-1">
+                        <div className="h-1 w-10 bg-blue-600 rounded"></div>
+                        <div className="h-1 w-full bg-gray-200 dark:bg-gray-700 rounded"></div>
+                        <div className="h-1 w-4/5 bg-gray-200 dark:bg-gray-700 rounded"></div>
+                      </div>
+                      <div className="space-y-1">
+                        <div className="h-1 w-12 bg-blue-600 rounded"></div>
+                        <div className="h-1 w-full bg-gray-200 dark:bg-gray-700 rounded"></div>
+                      </div>
+                      <div className="flex gap-1 mt-0.5">
+                        <span className="h-1.5 px-1 bg-blue-50 text-blue-600 rounded text-[4px] font-bold">ATS 100%</span>
+                      </div>
+                    </div>
+                  )}
+
+                  {tpl.id === 'modern-minimal' && (
+                    <div className="h-full flex flex-col justify-between border-l-2 border-teal-500 pl-1.5 text-[5px]">
+                      <div className="space-y-0.5">
+                        <div className="h-2 w-20 bg-teal-500 rounded"></div>
+                        <div className="h-1 w-12 bg-gray-400 rounded"></div>
+                      </div>
+                      <div className="grid grid-cols-3 gap-1 my-1">
+                        <div className="col-span-2 space-y-1">
+                          <div className="h-1 w-8 bg-teal-600 rounded"></div>
+                          <div className="h-1 w-full bg-gray-200 dark:bg-gray-700 rounded"></div>
+                        </div>
+                        <div className="space-y-1 border-l border-gray-200 dark:border-gray-700 pl-1">
+                          <div className="h-1 w-5 bg-gray-500 rounded"></div>
+                          <div className="h-1 w-full bg-gray-200 dark:bg-gray-700 rounded"></div>
+                        </div>
+                      </div>
+                      <div className="flex gap-1">
+                        <div className="h-1 w-5 bg-teal-100 text-teal-700 rounded text-[4px]">Clean</div>
+                      </div>
+                    </div>
+                  )}
+
+                  {tpl.id === 'executive' && (
+                    <div className="h-full flex flex-col justify-between text-[5px]">
+                      <div className="bg-slate-900 text-white p-1 -mx-2.5 -mt-2.5 rounded-t-lg space-y-0.5">
+                        <div className="h-1.5 w-20 bg-amber-400 rounded"></div>
+                        <div className="h-1 w-12 bg-slate-400 rounded"></div>
+                      </div>
+                      <div className="space-y-1 my-1">
+                        <div className="h-1 w-12 bg-slate-900 dark:bg-slate-300 rounded"></div>
+                        <div className="h-1 w-full bg-gray-200 dark:bg-gray-700 rounded"></div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-1 bg-amber-500/10 p-0.5 rounded">
+                        <div className="h-1 bg-amber-500/40 rounded"></div>
+                        <div className="h-1 bg-amber-500/40 rounded"></div>
+                      </div>
+                    </div>
+                  )}
+
+                  {tpl.id === 'creative' && (
+                    <div className="h-full flex text-[5px] -m-2.5">
+                      <div className="w-1/3 bg-purple-600 text-white p-1.5 flex flex-col justify-between">
+                        <div className="w-4 h-4 rounded-full bg-white/20 mx-auto mb-0.5"></div>
+                        <div className="h-0.5 w-full bg-white/40 rounded"></div>
+                        <div className="h-0.5 w-3/4 bg-white/40 rounded"></div>
+                      </div>
+                      <div className="w-2/3 p-1.5 flex flex-col justify-between bg-white dark:bg-gray-900">
+                        <div className="h-1.5 w-12 bg-purple-600 rounded"></div>
+                        <div className="space-y-0.5">
+                          <div className="h-0.5 w-full bg-gray-200 dark:bg-gray-700 rounded"></div>
+                          <div className="h-0.5 w-4/5 bg-gray-200 dark:bg-gray-700 rounded"></div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  <span className="absolute top-1.5 right-1.5 bg-black/70 backdrop-blur-md text-white text-[8px] font-bold px-1.5 py-0.5 rounded-full uppercase">
+                    {tpl.category}
+                  </span>
+                </div>
+
+                <div>
+                  <h4 className="text-sm font-bold group-hover:text-brand-500 transition-colors">{tpl.name}</h4>
+                  <p className="text-[11px] text-gray-500 leading-snug mt-0.5">{tpl.desc}</p>
+                </div>
               </div>
-              <div>
-                <h4 className="text-sm font-bold">{tpl.name}</h4>
-                <p className="text-[11px] text-gray-500">{tpl.desc}</p>
-              </div>
-              <Link to="/builder" className="block text-center w-full py-1.5 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-brand-500 hover:text-white text-xs font-semibold transition-colors">
+
+              <Link to="/builder" className="block text-center w-full py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition-all shadow-sm">
                 Use Template
               </Link>
             </div>
