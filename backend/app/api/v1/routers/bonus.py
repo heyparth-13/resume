@@ -93,3 +93,47 @@ Return JSON list of phases: [{"phase": "Month 1-3", "focus": "...", "action_item
         except Exception:
             pass
     return {"roadmap": fallback}
+
+class PortfolioGenReq(BaseModel):
+    job_title: str
+    skills: List[str] = []
+
+@router.post("/portfolio-generator")
+async def generate_portfolio(req: PortfolioGenReq):
+    skills_str = ", ".join(req.skills) if req.skills else "modern web technologies"
+    prompt = f"""
+Generate 3 standout portfolio project ideas for a {req.job_title} using {skills_str}.
+These projects should be impressive for recruiters and solve real-world problems.
+Return JSON list: [{{"title": "...", "description": "...", "tech_stack": ["...", "..."], "features": ["...", "..."]}}]
+"""
+    fallback = [
+        {
+            "title": "Real-time Collaborative Whiteboard",
+            "description": "A scalable real-time collaboration tool supporting multiple concurrent users with conflict resolution.",
+            "tech_stack": ["React", "WebSockets", "Node.js", "Redis"],
+            "features": ["Live cursors and drawing", "Conflict-free replicated data types (CRDTs)", "Session recording"]
+        },
+        {
+            "title": "AI-Powered Log Analyzer",
+            "description": "An ingestion pipeline and dashboard that detects anomalies in system logs using machine learning.",
+            "tech_stack": ["Python", "FastAPI", "Elasticsearch", "Scikit-Learn"],
+            "features": ["High-throughput log ingestion", "Anomaly detection model", "Alerting system via Slack webhook"]
+        },
+        {
+            "title": "E-Commerce Microservices Platform",
+            "description": "A decoupled backend system for an e-commerce platform demonstrating distributed architecture.",
+            "tech_stack": ["Docker", "Kubernetes", "PostgreSQL", "RabbitMQ"],
+            "features": ["Payment processing queue", "Inventory management service", "API Gateway authentication"]
+        }
+    ]
+    res_text = await ai_service.generate_text(prompt, "")
+    if res_text:
+        try:
+            import json
+            clean = res_text.replace("```json", "").replace("```", "").strip()
+            parsed = json.loads(clean)
+            if isinstance(parsed, list):
+                return {"projects": parsed}
+        except Exception:
+            pass
+    return {"projects": fallback}

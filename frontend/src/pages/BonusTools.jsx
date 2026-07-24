@@ -17,6 +17,7 @@ export const BonusTools = () => {
   const [interviewResult, setInterviewResult] = useState(null);
   const [linkedinResult, setLinkedinResult] = useState(null);
   const [roadmapResult, setRoadmapResult] = useState(null);
+  const [portfolioResult, setPortfolioResult] = useState(null);
 
   // Default Fallbacks
   const defaultRoadmap = [
@@ -149,6 +150,26 @@ export const BonusTools = () => {
     }
   };
 
+  const handlePortfolioGen = async () => {
+    try {
+      setLoading(true);
+      const res = await bonusApi.portfolioGenerator({
+        job_title: resumeData.experience?.[0]?.title || 'Software Engineer',
+        skills: Object.values(resumeData.skills || {}).flat()
+      });
+      if (res.data?.projects && Array.isArray(res.data.projects)) {
+        setPortfolioResult(res.data.projects);
+      } else {
+        setPortfolioResult([]);
+      }
+    } catch (e) {
+      console.error(e);
+      setPortfolioResult([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       
@@ -171,7 +192,8 @@ export const BonusTools = () => {
         {[
           { id: 'interview', name: 'AI Interview Questions', icon: MessageSquare },
           { id: 'linkedin', name: 'LinkedIn Optimizer', icon: Linkedin },
-          { id: 'roadmap', name: 'Career Roadmap Generator', icon: MapPin }
+          { id: 'roadmap', name: 'Career Roadmap Generator', icon: MapPin },
+          { id: 'portfolio', name: 'Portfolio Generator', icon: Briefcase }
         ].map((tab) => {
           const Icon = tab.icon;
           return (
@@ -342,6 +364,66 @@ export const BonusTools = () => {
             <div className="text-center py-12 space-y-3">
               <MapPin className="w-10 h-10 text-indigo-500 mx-auto" />
               <p className="text-xs text-gray-500">Click 'Generate Roadmap' to create your customized 12-month engineering transition plan.</p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* CONTENT TAB 4: Portfolio Generator */}
+      {activeTab === 'portfolio' && (
+        <div className="glass-panel p-6 sm:p-8 rounded-3xl space-y-6 max-w-4xl mx-auto border border-gray-200 dark:border-gray-800">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-gray-200 dark:border-gray-800 pb-4">
+            <div className="space-y-1 w-full sm:w-auto">
+              <h3 className="text-lg font-bold font-heading">AI Portfolio Project Generator</h3>
+              <p className="text-xs text-gray-500">Generate standout project ideas based on your skills.</p>
+            </div>
+            <button
+              onClick={handlePortfolioGen}
+              disabled={loading}
+              className="w-full sm:w-auto flex items-center justify-center space-x-1.5 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-md transition-all"
+            >
+              {loading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+              <span>{loading ? 'Generating...' : 'Generate Projects'}</span>
+            </button>
+          </div>
+
+          {portfolioResult ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {portfolioResult.map((proj, i) => (
+                <div key={i} className="p-5 bg-gray-50 dark:bg-gray-800/50 rounded-2xl space-y-3 border border-gray-200 dark:border-gray-700/80 hover:border-indigo-500/50 transition-colors">
+                  <h4 className="font-bold text-sm text-indigo-600 dark:text-indigo-400">{proj.title}</h4>
+                  <p className="text-xs text-gray-700 dark:text-gray-300 leading-relaxed">{proj.description}</p>
+                  
+                  {proj.features && (
+                    <div className="space-y-1.5 pt-2 border-t border-gray-200 dark:border-gray-700">
+                      <span className="text-[10px] font-bold text-gray-500 uppercase">Key Features</span>
+                      <ul className="space-y-1">
+                        {proj.features.map((feat, j) => (
+                          <li key={j} className="flex items-start space-x-1.5">
+                            <CheckCircle2 className="w-3 h-3 text-emerald-500 shrink-0 mt-0.5" />
+                            <span className="text-[11px] text-gray-600 dark:text-gray-400">{feat}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {proj.tech_stack && (
+                    <div className="flex flex-wrap gap-1.5 pt-2">
+                      {proj.tech_stack.map((tech, j) => (
+                        <span key={j} className="px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 font-semibold text-[10px]">
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-12 space-y-3">
+              <Briefcase className="w-10 h-10 text-indigo-500 mx-auto animate-pulse" />
+              <p className="text-xs text-gray-500">Click 'Generate Projects' to create custom portfolio ideas tailored to your resume profile.</p>
             </div>
           )}
         </div>

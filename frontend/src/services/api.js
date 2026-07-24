@@ -48,6 +48,7 @@ export const bonusApi = {
   interviewPrep: (data) => apiClient.post('/bonus/interview-prep', data),
   linkedInOpt: (data) => apiClient.post('/bonus/linkedin-optimizer', data),
   careerRoadmap: (data) => apiClient.post('/bonus/career-roadmap', data),
+  portfolioGenerator: (data) => apiClient.post('/bonus/portfolio-generator', data),
 };
 
 export default apiClient;
