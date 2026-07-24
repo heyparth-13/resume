@@ -1,9 +1,27 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL || '/api/v1';
+// Smart Base URL resolution (local, env, Render auto-detection, custom override)
+const getBaseUrl = () => {
+  if (typeof window !== 'undefined') {
+    const customUrl = localStorage.getItem('RESUMAI_BACKEND_URL');
+    if (customUrl) return customUrl.endsWith('/api/v1') ? customUrl : `${customUrl.replace(/\/$/, '')}/api/v1`;
+  }
+  
+  const envUrl = import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL;
+  if (envUrl) return envUrl;
+
+  // Auto-detect Render production backend hostname matching frontend service name
+  if (typeof window !== 'undefined' && window.location.hostname.includes('onrender.com')) {
+    const host = window.location.hostname;
+    const backendHost = host.replace('-frontend', '-backend').replace('frontend', 'backend');
+    return `https://${backendHost}/api/v1`;
+  }
+
+  return '/api/v1';
+};
 
 const apiClient = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL: getBaseUrl(),
   headers: {
     'Content-Type': 'application/json',
   },
