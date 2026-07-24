@@ -4,94 +4,111 @@ import { useResume } from '../context/ResumeContext';
 import { bonusApi } from '../services/api';
 import { Rocket, Sparkles, MessageSquare, Linkedin, MapPin, RefreshCw, CheckCircle2, Briefcase } from 'lucide-react';
 
-const defaultRoadmap = [
-  {
-    phase: "Months 1-3: Advanced System Design & Core Mastery",
-    focus: "Master distributed systems, microservices architecture, and high-throughput data pipelines",
-    action_items: [
-      "Deep-dive into event-driven architecture, Kafka, and Redis caching strategies",
-      "Lead architectural reviews for core production features in your current team",
-      "Complete AWS / Cloud Solutions Architect certification"
-    ]
-  },
-  {
-    phase: "Months 4-6: Technical Leadership & Cross-Functional Impact",
-    focus: "Expand influence across engineering teams and mentor junior developers",
-    action_items: [
-      "Institute team-wide code quality standards, CI/CD automation, and testing guidelines",
-      "Collaborate with Product and Business leaders to map 6-month technical roadmaps",
-      "Author 2 technical blog posts or internal engineering RFCs"
-    ]
-  },
-  {
-    phase: "Months 7-9: Strategic Direction & Operational Excellence",
-    focus: "Drive organizational technical vision and cost/performance optimizations",
-    action_items: [
-      "Lead cloud cost optimization initiative reducing infrastructure spend by 20%+",
-      "Represent engineering in executive quarterly strategy and resource planning",
-      "Speak at tech meetups or host internal tech talk sessions"
-    ]
-  },
-  {
-    phase: "Months 10-12: Director / Principal Architect Positioning",
-    focus: "Final transition into high-visibility leadership role",
-    action_items: [
-      "Optimize LinkedIn profile and executive summary highlighting business impact",
-      "Engage executive search recruiters and target high-growth opportunities",
-      "Execute high-leverage technical and behavioral leadership interviews"
-    ]
-  }
-];
-
-const defaultInterview = [
-  {
-    question: "Describe a complex architectural challenge you faced in your recent role and how you solved it.",
-    tip: "Use the STAR method: Situation, Task, Action (emphasize your specific technical contribution), and Result (quantifiable metrics like 40% latency reduction)."
-  },
-  {
-    question: "How do you approach performance diagnostics and resolving system bottlenecks under heavy load?",
-    tip: "Mention APM tools, profiling, database indexing, caching strategies, and load testing methodology."
-  },
-  {
-    question: "Tell me about a technical disagreement you had with team members or stakeholders.",
-    tip: "Focus on active listening, benchmark testing, data-driven decisions, and maintaining team alignment."
-  },
-  {
-    question: "How do you ensure zero-downtime deployments for mission-critical services?",
-    tip: "Discuss blue-green deployments, canary releases, backward-compatible DB migrations, and automated rollbacks."
-  },
-  {
-    question: "How do you evaluate and integrate new AI/tech frameworks into existing codebases?",
-    tip: "Explain proof-of-concept testing, risk mitigation, developer training, and incremental rollout."
-  }
-];
-
-const defaultLinkedin = {
-  optimized_headline: "Senior Full Stack Software Engineer | Building Scalable AI & Cloud Systems",
-  optimized_about: "🚀 Results-driven Engineering Leader with expertise in modern web architectures, cloud infrastructure, and AI systems.\n\nProven track record of building high-throughput microservices, optimizing API latencies, and leading cross-functional teams.\n\nKey Competencies:\n• System Architecture & API Design\n• Performance Optimization & Cloud Engineering\n• Technical Leadership & Agile Delivery\n\nContact me to connect on exciting engineering opportunities!",
-  search_keywords: ["Software Engineering", "Full Stack", "System Design", "Cloud Infrastructure", "Agile", "FastAPI", "React"]
+// Dynamic Fallback Generators
+const getInterviewPrep = (role = 'Software Engineer', skills = []) => {
+  const skillsText = skills.length > 0 ? skills.slice(0, 4).join(', ') : 'core domain skills';
+  return [
+    {
+      question: `Describe a complex architectural or technical challenge you faced as a ${role} and how you solved it.`,
+      tip: `Use the STAR method (Situation, Task, Action, Result). Highlight your direct role as a ${role}, key technical choices with ${skillsText}, and quantifiable metrics (e.g. 35% latency drop, 99.9% uptime).`
+    },
+    {
+      question: `How do you approach performance diagnostics, code profiling, and bottleneck resolution in ${role} applications?`,
+      tip: `Detail diagnostic APM tools, query profiling, caching strategies (Redis/CDN), and system architectural trade-offs specific to ${role} workflows.`
+    },
+    {
+      question: `Tell me about a technical disagreement or trade-off decision you managed with stakeholders while working as a ${role}.`,
+      tip: "Focus on active listening, benchmark testing, data-driven decisions, and maintaining team alignment under tight deadlines."
+    },
+    {
+      question: `How do you enforce code quality, automated testing, and zero-downtime CI/CD deployments in a ${role} team?`,
+      tip: "Discuss unit/integration test coverage, blue-green or canary deployment strategies, automated rollback criteria, and security checks."
+    },
+    {
+      question: `How do you evaluate and integrate new AI models or technical frameworks into a ${role} tech stack?`,
+      tip: "Explain proof-of-concept validation, risk mitigation, developer documentation, backward compatibility, and incremental rollout."
+    }
+  ];
 };
 
-const defaultPortfolio = [
-  {
-    title: "Real-time Collaborative Canvas Workspace",
-    description: "A high-performance real-time collaboration tool supporting multi-user canvas drawing with conflict-free data synchronization.",
-    tech_stack: ["React", "WebSockets", "Node.js", "Redis"],
-    features: ["Live multi-user cursor tracking", "CRDT data sync algorithm", "Session recording & SVG export"]
-  },
-  {
-    title: "AI Log & Metric Anomaly Engine",
-    description: "An automated ingestion pipeline and interactive dashboard that detects anomalies in high-throughput log streams using ML models.",
-    tech_stack: ["Python", "FastAPI", "Elasticsearch", "Scikit-Learn"],
-    features: ["High-throughput log stream processing", "Real-time outlier detection model", "Instant Slack & Webhook alerts"]
-  },
-  {
-    title: "Decoupled Microservices E-Commerce Platform",
-    description: "A distributed microservices architecture built for heavy transaction volume, featuring asynchronous queues and fault tolerance.",
-    tech_stack: ["Docker", "Kubernetes", "PostgreSQL", "RabbitMQ"],
-    features: ["Distributed saga transaction processing", "Real-time inventory management service", "API Gateway & OAuth2 authentication"]
-  }
-];
+const getLinkedInOpt = (headline = 'Full Stack Engineer', summary = '') => {
+  const cleanTitle = headline.trim() || 'Software Engineer';
+  return {
+    optimized_headline: `Senior ${cleanTitle} | Building Scalable High-Performance Systems | Tech Innovator & Speaker`,
+    optimized_about: `🚀 Results-driven ${cleanTitle} with a proven track record of architecting modern applications, optimizing system throughput, and delivering high-value business impact.\n\n${summary ? `Background Highlights:\n${summary.slice(0, 200)}...\n\n` : ''}Key Technical Focus & Strengths:\n• ${cleanTitle} System Design & API Architecture\n• High-Availability Infrastructure & Performance Optimization\n• Technical Leadership & Agile Execution\n\nContact me to connect on exciting engineering and product initiatives!`,
+    search_keywords: [cleanTitle, "System Architecture", "Full Stack", "Cloud Infrastructure", "Performance Optimization", "Agile Leadership", "API Design"]
+  };
+};
+
+const getCareerRoadmap = (currentRole = 'Software Developer', targetRole = 'Engineering Leader') => {
+  const current = currentRole.trim() || 'Software Developer';
+  const target = targetRole.trim() || 'Principal Architect';
+
+  return [
+    {
+      phase: `Months 1-3: Technical Mastery & Core Transition from ${current} to ${target}`,
+      focus: `Master high-level architectural patterns and domain competencies required for ${target}`,
+      action_items: [
+        `Deep-dive into advanced system design and infrastructure standards expected of a ${target}`,
+        `Lead technical design reviews and mentor engineers in your current ${current} responsibilities`,
+        `Complete key cloud architecture or enterprise certifications relevant to ${target}`
+      ]
+    },
+    {
+      phase: `Months 4-6: Cross-Functional Leadership & Standards Enforcement`,
+      focus: `Expand technical influence across teams and establish engineering best practices`,
+      action_items: [
+        `Institute automated testing pipelines, CI/CD automation, and RFC code review standards`,
+        `Collaborate closely with Product and Business leaders to align technical roadmaps for ${target}`,
+        `Author technical design docs and present 2 internal architecture tech talks`
+      ]
+    },
+    {
+      phase: `Months 7-9: Operational Excellence & Strategic Innovation`,
+      focus: `Drive organizational performance optimizations and infrastructure scale`,
+      action_items: [
+        `Lead major cloud cost optimization or latency reduction initiative with measurable KPI gains`,
+        `Represent engineering in executive resource planning and technological roadmap sessions`,
+        `Engage with the tech community via open-source contributions or tech conference talks`
+      ]
+    },
+    {
+      phase: `Months 10-12: Strategic Positioning & Transition to ${target}`,
+      focus: `Final interview preparation and securing high-visibility ${target} roles`,
+      action_items: [
+        `Optimize resume, portfolio, and executive LinkedIn profile highlighting readiness for ${target}`,
+        `Connect with executive search recruiters and target high-growth opportunities for ${target}`,
+        `Execute high-leverage technical and behavioral leadership interviews`
+      ]
+    }
+  ];
+};
+
+const getPortfolioGen = (role = 'Full Stack Developer', skills = []) => {
+  const cleanRole = role.trim() || 'Full Stack Engineer';
+  const skillList = skills.length > 0 ? skills.slice(0, 3) : ['React', 'FastAPI', 'PostgreSQL'];
+
+  return [
+    {
+      title: `Real-time ${cleanRole} Analytics Workspace`,
+      description: `A high-throughput interactive dashboard and workspace tailored for ${cleanRole} operations with real-time data streaming.`,
+      tech_stack: [...skillList, 'WebSockets', 'Redis'],
+      features: ['Live data sync and stream processing', 'Interactive canvas visualizer', 'Session recording & SVG export']
+    },
+    {
+      title: `AI-Powered Automated ${cleanRole} Workflow Assistant`,
+      description: `An intelligent automation pipeline that processes unstructured inputs and generates tailored insights for ${cleanRole} tasks.`,
+      tech_stack: ['Python', 'FastAPI', 'Elasticsearch', 'Docker'],
+      features: ['High-performance async API processing', 'Real-time anomaly & insights detection', 'Instant Slack & Webhook integrations']
+    },
+    {
+      title: `Decoupled Microservices Platform for ${cleanRole} Teams`,
+      description: `A distributed microservices architecture demonstrating enterprise-grade queue management, resilience, and API gateway routing.`,
+      tech_stack: ['Kubernetes', 'Docker', 'PostgreSQL', 'RabbitMQ'],
+      features: ['Distributed transaction management', 'Real-time inventory/resource queue', 'OAuth2 & API Gateway security']
+    }
+  ];
+};
 
 export const BonusTools = () => {
   const { resumeData } = useResume();
@@ -108,16 +125,19 @@ export const BonusTools = () => {
   }, [searchParams]);
   
   // Custom Inputs
-  const [interviewRole, setInterviewRole] = useState(resumeData.experience?.[0]?.title || 'Software Engineer');
-  const [linkedinHeadline, setLinkedinHeadline] = useState(resumeData.experience?.[0]?.title || 'Full Stack Software Engineer');
-  const [targetRole, setTargetRole] = useState('Engineering Director / Principal Architect');
-  const [portfolioRole, setPortfolioRole] = useState(resumeData.experience?.[0]?.title || 'Full Stack Developer');
+  const userRole = resumeData.experience?.[0]?.title || 'Software Engineer';
+  const userSkills = Object.values(resumeData.skills || {}).flat();
 
-  // Results (Pre-populated with rich defaults)
-  const [interviewResult, setInterviewResult] = useState(defaultInterview);
-  const [linkedinResult, setLinkedinResult] = useState(defaultLinkedin);
-  const [roadmapResult, setRoadmapResult] = useState(defaultRoadmap);
-  const [portfolioResult, setPortfolioResult] = useState(defaultPortfolio);
+  const [interviewRole, setInterviewRole] = useState(userRole);
+  const [linkedinHeadline, setLinkedinHeadline] = useState(userRole);
+  const [targetRole, setTargetRole] = useState('Engineering Director / Principal Architect');
+  const [portfolioRole, setPortfolioRole] = useState(userRole);
+
+  // Dynamic initial states
+  const [interviewResult, setInterviewResult] = useState(() => getInterviewPrep(userRole, userSkills));
+  const [linkedinResult, setLinkedinResult] = useState(() => getLinkedInOpt(userRole, resumeData.summary));
+  const [roadmapResult, setRoadmapResult] = useState(() => getCareerRoadmap(userRole, 'Engineering Director / Principal Architect'));
+  const [portfolioResult, setPortfolioResult] = useState(() => getPortfolioGen(userRole, userSkills));
 
   // Handlers
   const handleInterviewPrep = async () => {
@@ -125,18 +145,18 @@ export const BonusTools = () => {
       setLoading(true);
       const res = await bonusApi.interviewPrep({
         job_title: interviewRole,
-        skills: Object.values(resumeData.skills || {}).flat()
+        skills: userSkills
       });
       const data = res.data?.content || res.data;
       const questions = data?.questions || (Array.isArray(data) ? data : null);
       if (questions && questions.length > 0) {
         setInterviewResult(questions);
       } else {
-        setInterviewResult(defaultInterview);
+        setInterviewResult(getInterviewPrep(interviewRole, userSkills));
       }
     } catch (e) {
-      console.warn("Backend interview prep error, using default:", e);
-      setInterviewResult(defaultInterview);
+      console.warn("Backend interview prep error, generating dynamic fallback:", e);
+      setInterviewResult(getInterviewPrep(interviewRole, userSkills));
     } finally {
       setLoading(false);
     }
@@ -153,11 +173,11 @@ export const BonusTools = () => {
       if (data?.optimized_headline) {
         setLinkedinResult(data);
       } else {
-        setLinkedinResult(defaultLinkedin);
+        setLinkedinResult(getLinkedInOpt(linkedinHeadline, resumeData.summary));
       }
     } catch (e) {
-      console.warn("Backend linkedin optimizer error, using default:", e);
-      setLinkedinResult(defaultLinkedin);
+      console.warn("Backend linkedin optimizer error, generating dynamic fallback:", e);
+      setLinkedinResult(getLinkedInOpt(linkedinHeadline, resumeData.summary));
     } finally {
       setLoading(false);
     }
@@ -167,7 +187,7 @@ export const BonusTools = () => {
     try {
       setLoading(true);
       const res = await bonusApi.careerRoadmap({
-        current_role: resumeData.experience?.[0]?.title || 'Software Developer',
+        current_role: userRole,
         target_role: targetRole
       });
       const data = res.data?.content || res.data;
@@ -175,11 +195,11 @@ export const BonusTools = () => {
       if (roadmap && roadmap.length > 0) {
         setRoadmapResult(roadmap);
       } else {
-        setRoadmapResult(defaultRoadmap);
+        setRoadmapResult(getCareerRoadmap(userRole, targetRole));
       }
     } catch (e) {
-      console.warn("Backend roadmap error, using default:", e);
-      setRoadmapResult(defaultRoadmap);
+      console.warn("Backend roadmap error, generating dynamic fallback:", e);
+      setRoadmapResult(getCareerRoadmap(userRole, targetRole));
     } finally {
       setLoading(false);
     }
@@ -190,18 +210,18 @@ export const BonusTools = () => {
       setLoading(true);
       const res = await bonusApi.portfolioGenerator({
         job_title: portfolioRole,
-        skills: Object.values(resumeData.skills || {}).flat()
+        skills: userSkills
       });
       const data = res.data?.content || res.data;
       const projects = data?.projects || (Array.isArray(data) ? data : null);
       if (projects && projects.length > 0) {
         setPortfolioResult(projects);
       } else {
-        setPortfolioResult(defaultPortfolio);
+        setPortfolioResult(getPortfolioGen(portfolioRole, userSkills));
       }
     } catch (e) {
-      console.warn("Backend portfolio generator error, using default:", e);
-      setPortfolioResult(defaultPortfolio);
+      console.warn("Backend portfolio generator error, generating dynamic fallback:", e);
+      setPortfolioResult(getPortfolioGen(portfolioRole, userSkills));
     } finally {
       setLoading(false);
     }
@@ -262,7 +282,8 @@ export const BonusTools = () => {
                   type="text"
                   value={interviewRole}
                   onChange={(e) => setInterviewRole(e.target.value)}
-                  className="px-2.5 py-1 rounded-lg bg-gray-100 dark:bg-gray-800 text-xs font-semibold border border-gray-300 dark:border-gray-700 outline-none"
+                  placeholder="e.g. Senior Full Stack Engineer"
+                  className="px-3 py-1 rounded-lg bg-gray-100 dark:bg-gray-800 text-xs font-semibold border border-gray-300 dark:border-gray-700 outline-none w-64"
                 />
               </div>
             </div>
@@ -277,7 +298,7 @@ export const BonusTools = () => {
           </div>
 
           <div className="space-y-4">
-            {(interviewResult || defaultInterview).map((q, i) => (
+            {interviewResult.map((q, i) => (
               <div key={i} className="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-2xl space-y-2 border border-gray-200 dark:border-gray-700/80">
                 <div className="font-bold text-xs text-indigo-600 dark:text-indigo-400">Q{i + 1}: {q.question}</div>
                 <p className="text-xs text-gray-700 dark:text-gray-300 leading-relaxed">💡 <b>Answer Tip:</b> {q.tip}</p>
@@ -299,7 +320,8 @@ export const BonusTools = () => {
                   type="text"
                   value={linkedinHeadline}
                   onChange={(e) => setLinkedinHeadline(e.target.value)}
-                  className="px-2.5 py-1 rounded-lg bg-gray-100 dark:bg-gray-800 text-xs font-semibold border border-gray-300 dark:border-gray-700 outline-none"
+                  placeholder="e.g. Senior Full Stack Engineer"
+                  className="px-3 py-1 rounded-lg bg-gray-100 dark:bg-gray-800 text-xs font-semibold border border-gray-300 dark:border-gray-700 outline-none w-64"
                 />
               </div>
             </div>
@@ -313,35 +335,30 @@ export const BonusTools = () => {
             </button>
           </div>
 
-          {(() => {
-            const data = linkedinResult || defaultLinkedin;
-            return (
-              <div className="space-y-4 text-xs">
-                <div className="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-2xl space-y-1 border border-gray-200 dark:border-gray-700">
-                  <span className="font-bold text-indigo-500 block">Optimized LinkedIn Headline:</span>
-                  <p className="font-semibold text-gray-900 dark:text-white">{data.optimized_headline}</p>
-                </div>
+          <div className="space-y-4 text-xs">
+            <div className="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-2xl space-y-1 border border-gray-200 dark:border-gray-700">
+              <span className="font-bold text-indigo-500 block">Optimized LinkedIn Headline:</span>
+              <p className="font-semibold text-gray-900 dark:text-white">{linkedinResult.optimized_headline}</p>
+            </div>
 
-                <div className="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-2xl space-y-1 border border-gray-200 dark:border-gray-700">
-                  <span className="font-bold text-indigo-500 block">Optimized About Section:</span>
-                  <p className="whitespace-pre-wrap text-gray-700 dark:text-gray-300 leading-relaxed">{data.optimized_about}</p>
-                </div>
+            <div className="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-2xl space-y-1 border border-gray-200 dark:border-gray-700">
+              <span className="font-bold text-indigo-500 block">Optimized About Section:</span>
+              <p className="whitespace-pre-wrap text-gray-700 dark:text-gray-300 leading-relaxed">{linkedinResult.optimized_about}</p>
+            </div>
 
-                {data.search_keywords && (
-                  <div className="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-2xl space-y-2 border border-gray-200 dark:border-gray-700">
-                    <span className="font-bold text-indigo-500 block">Recruiter Search Keywords:</span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {data.search_keywords.map((kw, i) => (
-                        <span key={i} className="px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-300 font-semibold text-[10px]">
-                          #{kw}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
+            {linkedinResult.search_keywords && (
+              <div className="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-2xl space-y-2 border border-gray-200 dark:border-gray-700">
+                <span className="font-bold text-indigo-500 block">Recruiter Search Keywords:</span>
+                <div className="flex flex-wrap gap-1.5">
+                  {linkedinResult.search_keywords.map((kw, i) => (
+                    <span key={i} className="px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-300 font-semibold text-[10px]">
+                      #{kw}
+                    </span>
+                  ))}
+                </div>
               </div>
-            );
-          })()}
+            )}
+          </div>
         </div>
       )}
 
@@ -373,7 +390,7 @@ export const BonusTools = () => {
           </div>
 
           <div className="space-y-4">
-            {(roadmapResult || defaultRoadmap).map((phase, i) => (
+            {roadmapResult.map((phase, i) => (
               <div key={i} className="p-5 bg-gray-50 dark:bg-gray-800/50 rounded-2xl space-y-2 border-l-4 border-l-indigo-500 border-gray-200 dark:border-gray-700/60 shadow-sm">
                 <div className="font-bold text-sm text-indigo-600 dark:text-indigo-400">{phase.phase || `Phase ${i+1}`}: {phase.focus}</div>
                 <ul className="space-y-1.5 text-xs text-gray-700 dark:text-gray-300 pt-1">
@@ -403,7 +420,7 @@ export const BonusTools = () => {
                   value={portfolioRole}
                   onChange={(e) => setPortfolioRole(e.target.value)}
                   placeholder="e.g. Full Stack Engineer"
-                  className="px-2.5 py-1 rounded-lg bg-gray-100 dark:bg-gray-800 text-xs font-semibold border border-gray-300 dark:border-gray-700 outline-none w-60"
+                  className="px-3 py-1 rounded-lg bg-gray-100 dark:bg-gray-800 text-xs font-semibold border border-gray-300 dark:border-gray-700 outline-none w-64"
                 />
               </div>
             </div>
@@ -418,7 +435,7 @@ export const BonusTools = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {(portfolioResult || defaultPortfolio).map((proj, i) => (
+            {portfolioResult.map((proj, i) => (
               <div key={i} className="p-5 bg-gray-50 dark:bg-gray-800/50 rounded-2xl space-y-3 border border-gray-200 dark:border-gray-700/80 hover:border-indigo-500/50 transition-colors">
                 <h4 className="font-bold text-sm text-indigo-600 dark:text-indigo-400">{proj.title}</h4>
                 <p className="text-xs text-gray-700 dark:text-gray-300 leading-relaxed">{proj.description}</p>
