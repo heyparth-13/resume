@@ -80,7 +80,7 @@ export const Home = () => {
             className="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full bg-brand-500/10 border border-brand-500/30 text-brand-600 dark:text-brand-400 text-xs font-semibold"
           >
             <Sparkles className="w-4 h-4 animate-spin text-brand-500" />
-            <span>Next-Gen AI Resume & ATS Engine • No Login Required</span>
+            <span>Best AI Resume Builder & Analyzer • No Login Required</span>
           </motion.div>
 
           <motion.h1 
