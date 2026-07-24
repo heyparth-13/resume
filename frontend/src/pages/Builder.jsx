@@ -269,20 +269,29 @@ export const Builder = () => {
     try {
       setDownloading(true);
       const res = await exportApi.downloadPdf(resumeData);
-      const blob = new Blob([res.data], { type: 'application/pdf' });
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', `${resumeData.full_name || 'Resume'}_CV.pdf`);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
+      if (res?.data && res.data.size > 100) {
+        const blob = new Blob([res.data], { type: 'application/pdf' });
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', `${resumeData.full_name || 'Resume'}_CV.pdf`);
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setDownloading(false);
+        return;
+      }
     } catch (e) {
-      console.error(e);
-      window.print();
+      console.warn("Backend PDF generator offline or sleeping, using high-res browser print:", e);
     } finally {
       setDownloading(false);
     }
+
+    // Ensure mobile preview is active so DOM is unhidden before print
+    setShowPreviewMobile(true);
+    setTimeout(() => {
+      window.print();
+    }, 150);
   };
 
   const handleDownloadDocx = async () => {
