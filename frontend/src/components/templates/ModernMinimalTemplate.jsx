@@ -85,6 +85,32 @@ export const ModernMinimalTemplate = ({ data }) => {
               ))}
             </div>
           )}
+
+          {data.certifications && data.certifications.length > 0 && (
+            <div>
+              <h2 className="text-xs font-bold uppercase tracking-wider mb-3 text-gray-900 border-b pb-1">Certifications</h2>
+              {data.certifications.map((cert, idx) => (
+                <div key={idx} className="mb-2">
+                  <div className="font-bold text-gray-900">{cert.name}</div>
+                  <div className="text-gray-600">{cert.issuer} {cert.date && `(${cert.date})`}</div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {data.languages && data.languages.length > 0 && (
+            <div>
+              <h2 className="text-xs font-bold uppercase tracking-wider mb-3 text-gray-900 border-b pb-1">Languages</h2>
+              <div className="space-y-1 text-gray-700">
+                {data.languages.map((lang, idx) => (
+                  <div key={idx} className="flex justify-between">
+                    <span className="font-medium">{typeof lang === 'string' ? lang : lang.language}</span>
+                    {typeof lang === 'object' && lang.proficiency && <span className="text-gray-400 text-[10px]">{lang.proficiency}</span>}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

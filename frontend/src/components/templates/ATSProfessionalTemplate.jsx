@@ -119,16 +119,33 @@ export const ATSProfessionalTemplate = ({ data }) => {
 
       {/* Certifications & Achievements */}
       {((data.certifications && data.certifications.length > 0) || (data.achievements && data.achievements.length > 0)) && (
-        <div>
+        <div className="mb-4">
           <h2 className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: primaryColor }}>
             Certifications & Honors
           </h2>
           <div className="text-xs text-gray-700 space-y-1">
             {data.certifications?.map((c, i) => (
-              <div key={i}>• <span className="font-semibold">{c.name}</span> - {c.issuer} ({c.date})</div>
+              <div key={i}>• <span className="font-semibold">{c.name}</span> {c.issuer && `- ${c.issuer}`} {c.date && `(${c.date})`}</div>
             ))}
             {data.achievements?.map((a, i) => (
               <div key={i}>• <span className="font-semibold">{a.title}</span>: {a.description}</div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Spoken Languages */}
+      {data.languages && data.languages.length > 0 && (
+        <div>
+          <h2 className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: primaryColor }}>
+            Languages
+          </h2>
+          <div className="text-xs text-gray-700 flex flex-wrap gap-x-4 gap-y-1">
+            {data.languages.map((l, i) => (
+              <div key={i}>
+                <span className="font-semibold">{typeof l === 'string' ? l : l.language}</span>
+                {typeof l === 'object' && l.proficiency && <span className="text-gray-500 font-normal"> ({l.proficiency})</span>}
+              </div>
             ))}
           </div>
         </div>

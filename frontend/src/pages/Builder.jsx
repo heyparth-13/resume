@@ -207,6 +207,52 @@ export const Builder = () => {
     }
   };
 
+  // Certifications handlers
+  const handleAddCertification = () => {
+    const newCert = {
+      id: `cert-${Date.now()}`,
+      name: "",
+      issuer: "",
+      date: "",
+      url: ""
+    };
+    updateResumeData({ certifications: [...(resumeData.certifications || []), newCert] });
+  };
+
+  const handleCertificationChange = (index, field, value) => {
+    const updated = [...(resumeData.certifications || [])];
+    updated[index] = { ...updated[index], [field]: value };
+    updateResumeData({ certifications: updated });
+  };
+
+  const handleRemoveCertification = (index) => {
+    const updated = [...(resumeData.certifications || [])];
+    updated.splice(index, 1);
+    updateResumeData({ certifications: updated });
+  };
+
+  // Languages handlers
+  const handleAddLanguage = () => {
+    const newLang = {
+      id: `lang-${Date.now()}`,
+      language: "",
+      proficiency: "Fluent"
+    };
+    updateResumeData({ languages: [...(resumeData.languages || []), newLang] });
+  };
+
+  const handleLanguageChange = (index, field, value) => {
+    const updated = [...(resumeData.languages || [])];
+    updated[index] = { ...updated[index], [field]: value };
+    updateResumeData({ languages: updated });
+  };
+
+  const handleRemoveLanguage = (index) => {
+    const updated = [...(resumeData.languages || [])];
+    updated.splice(index, 1);
+    updateResumeData({ languages: updated });
+  };
+
   // Downloads
   const handleDownloadPdf = async () => {
     try {
@@ -713,11 +759,127 @@ export const Builder = () => {
             </div>
           )}
 
-          {/* STEP 8 & 9 placeholders */}
-          {activeStep >= 8 && (
-            <div className="space-y-4">
-              <h3 className="text-base font-bold font-heading border-b pb-2">Certifications & Languages</h3>
-              <p className="text-xs text-gray-500">Add any additional honors, certificates or spoken languages.</p>
+          {/* STEP 8: Certifications & Honors */}
+          {activeStep === 8 && (
+            <div className="space-y-6">
+              <div className="flex justify-between items-center border-b border-gray-200 dark:border-gray-800 pb-2">
+                <h3 className="text-base font-bold font-heading">8. Certifications & Honors</h3>
+                <button
+                  onClick={handleAddCertification}
+                  className="flex items-center space-x-1 px-3 py-1.5 rounded-xl bg-brand-500 text-white font-bold text-xs hover:bg-brand-600 transition-colors"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Add Certification</span>
+                </button>
+              </div>
+
+              {(!resumeData.certifications || resumeData.certifications.length === 0) && (
+                <div className="text-center py-6 border border-dashed border-gray-300 dark:border-gray-700 rounded-2xl">
+                  <p className="text-xs text-gray-500">No certifications added yet. Click "Add Certification" above.</p>
+                </div>
+              )}
+
+              {resumeData.certifications?.map((cert, idx) => (
+                <div key={cert.id || idx} className="p-4 bg-gray-50 dark:bg-gray-800/60 rounded-2xl border border-gray-200 dark:border-gray-700 space-y-3">
+                  <div className="flex justify-between items-center">
+                    <span className="text-xs font-bold text-brand-500">Certification #{idx + 1}</span>
+                    <button
+                      onClick={() => handleRemoveCertification(idx)}
+                      className="text-red-500 hover:text-red-600 p-1"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input
+                      type="text"
+                      placeholder="Certification Name (e.g. AWS Certified Developer)"
+                      value={cert.name || ''}
+                      onChange={(e) => handleCertificationChange(idx, 'name', e.target.value)}
+                      className="px-3 py-1.5 rounded-xl bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 text-xs focus:ring-2 focus:ring-brand-500 outline-none"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Issuing Organization (e.g. Amazon Web Services)"
+                      value={cert.issuer || ''}
+                      onChange={(e) => handleCertificationChange(idx, 'issuer', e.target.value)}
+                      className="px-3 py-1.5 rounded-xl bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 text-xs focus:ring-2 focus:ring-brand-500 outline-none"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Date Obtained (e.g. 2023)"
+                      value={cert.date || ''}
+                      onChange={(e) => handleCertificationChange(idx, 'date', e.target.value)}
+                      className="px-3 py-1.5 rounded-xl bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 text-xs focus:ring-2 focus:ring-brand-500 outline-none"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Credential URL / ID (Optional)"
+                      value={cert.url || cert.link || ''}
+                      onChange={(e) => handleCertificationChange(idx, 'url', e.target.value)}
+                      className="px-3 py-1.5 rounded-xl bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 text-xs focus:ring-2 focus:ring-brand-500 outline-none"
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* STEP 9: Spoken Languages */}
+          {activeStep === 9 && (
+            <div className="space-y-6">
+              <div className="flex justify-between items-center border-b border-gray-200 dark:border-gray-800 pb-2">
+                <h3 className="text-base font-bold font-heading">9. Spoken Languages</h3>
+                <button
+                  onClick={handleAddLanguage}
+                  className="flex items-center space-x-1 px-3 py-1.5 rounded-xl bg-brand-500 text-white font-bold text-xs hover:bg-brand-600 transition-colors"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Add Language</span>
+                </button>
+              </div>
+
+              {(!resumeData.languages || resumeData.languages.length === 0) && (
+                <div className="text-center py-6 border border-dashed border-gray-300 dark:border-gray-700 rounded-2xl">
+                  <p className="text-xs text-gray-500">No languages added yet. Click "Add Language" above.</p>
+                </div>
+              )}
+
+              {resumeData.languages?.map((lang, idx) => (
+                <div key={lang.id || idx} className="p-4 bg-gray-50 dark:bg-gray-800/60 rounded-2xl border border-gray-200 dark:border-gray-700 space-y-3">
+                  <div className="flex justify-between items-center">
+                    <span className="text-xs font-bold text-brand-500">Language #{idx + 1}</span>
+                    <button
+                      onClick={() => handleRemoveLanguage(idx)}
+                      className="text-red-500 hover:text-red-600 p-1"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input
+                      type="text"
+                      placeholder="Language Name (e.g. English, French, Spanish)"
+                      value={lang.language || ''}
+                      onChange={(e) => handleLanguageChange(idx, 'language', e.target.value)}
+                      className="px-3 py-1.5 rounded-xl bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 text-xs focus:ring-2 focus:ring-brand-500 outline-none"
+                    />
+                    <select
+                      value={lang.proficiency || 'Fluent'}
+                      onChange={(e) => handleLanguageChange(idx, 'proficiency', e.target.value)}
+                      className="px-3 py-1.5 rounded-xl bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 text-xs focus:ring-2 focus:ring-brand-500 outline-none text-gray-800 dark:text-gray-200"
+                    >
+                      <option value="Native / Bilingual">Native / Bilingual</option>
+                      <option value="Fluent">Fluent</option>
+                      <option value="Professional Working">Professional Working</option>
+                      <option value="Conversational">Conversational</option>
+                      <option value="Elementary">Elementary</option>
+                    </select>
+                  </div>
+                </div>
+              ))}
             </div>
           )}
 
