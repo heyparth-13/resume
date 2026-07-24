@@ -5,7 +5,7 @@ import { TemplateRenderer, TEMPLATE_LIST } from '../components/templates/Templat
 import { 
   Sparkles, Plus, Trash2, Download, Printer, Eye, ChevronRight, 
   ChevronLeft, CheckCircle2, User, FileText, Briefcase, GraduationCap, 
-  FolderGit2, Wrench, Award, Globe, Layers, RefreshCw
+  FolderGit2, Wrench, Award, Globe, Layers, RefreshCw, Camera, Upload
 } from 'lucide-react';
 
 export const Builder = () => {
@@ -30,6 +30,17 @@ export const Builder = () => {
   // Helper change handlers
   const handlePersonalChange = (e) => {
     updateResumeData({ [e.target.name]: e.target.value });
+  };
+
+  const handlePhotoUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        updateResumeData({ photo_url: reader.result });
+      };
+      reader.readAsDataURL(file);
+    }
   };
 
   // AI Generators
@@ -390,6 +401,46 @@ export const Builder = () => {
               <h3 className="text-base font-bold font-heading border-b border-gray-200 dark:border-gray-800 pb-2">
                 1. Personal Details
               </h3>
+
+              {/* Profile Photo Uploader */}
+              <div className="p-4 bg-gray-50 dark:bg-gray-800/60 rounded-2xl border border-gray-200 dark:border-gray-700 flex flex-col sm:flex-row items-center gap-4">
+                <div className="relative w-16 h-16 rounded-full overflow-hidden border-2 border-brand-500 bg-gray-200 dark:bg-gray-700 shrink-0 shadow-md">
+                  {resumeData.photo_url ? (
+                    <img src={resumeData.photo_url} alt="Profile" className="w-full h-full object-cover" />
+                  ) : (
+                    <User className="w-8 h-8 text-gray-400 absolute inset-0 m-auto" />
+                  )}
+                </div>
+                <div className="flex-1 space-y-2 text-center sm:text-left w-full">
+                  <span className="block text-xs font-bold text-gray-800 dark:text-gray-200">
+                    Profile Photo (For Creative / Executive Templates)
+                  </span>
+                  <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                    <label className="cursor-pointer px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-bold text-xs inline-flex items-center space-x-1.5 shadow-sm transition-all">
+                      <Camera className="w-3.5 h-3.5" />
+                      <span>Upload Photo</span>
+                      <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
+                    </label>
+                    {resumeData.photo_url && (
+                      <button
+                        type="button"
+                        onClick={() => updateResumeData({ photo_url: '' })}
+                        className="px-3 py-1.5 rounded-xl bg-red-500/10 text-red-500 font-bold text-xs hover:bg-red-500/20 transition-all"
+                      >
+                        Remove Photo
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    type="text"
+                    name="photo_url"
+                    value={resumeData.photo_url || ''}
+                    onChange={handlePersonalChange}
+                    placeholder="Or paste image URL (https://...)"
+                    className="w-full px-3 py-1.5 rounded-xl bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 text-xs outline-none"
+                  />
+                </div>
+              </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
