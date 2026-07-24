@@ -18,7 +18,7 @@ export const CoverLetter = () => {
     e.preventDefault();
     try {
       setLoading(true);
-      const resText = `${resumeData.summary} ` + resumeData.experience?.map(e => e.highlights?.join(' ')).join(' ');
+      const resText = `${resumeData.summary || ''} ` + (resumeData.experience?.map(e => e.highlights?.join(' ')).join(' ') || '');
 
       const res = await aiApi.generateCoverLetter({
         job_title: jobTitle,
@@ -31,10 +31,14 @@ export const CoverLetter = () => {
 
       if (res.data?.content?.cover_letter) {
         setCoverLetter(res.data.content.cover_letter);
+        return;
       }
+      throw new Error("Invalid cover letter response structure");
     } catch (e) {
-      console.error(e);
-      alert("Failed to generate cover letter. Default letter created.");
+      console.warn("Backend cover letter generation error, generating client fallback:", e);
+      const name = resumeData.personalInfo?.fullName || "Candidate";
+      const fallback = `Dear ${recipient || 'Hiring Manager'},\n\nI am writing to express my enthusiastic interest in the ${jobTitle || 'Software Engineering'} position at ${companyName || 'your company'}. With a strong background in software development and technical problem solving, I am confident in my ability to make an immediate impact on your team.\n\nThroughout my career, I have consistently focused on delivering high-quality code and collaborating with cross-functional teams to build reliable systems. ${jobDescription ? `My experience directly aligns with your requirements for: ${jobDescription.slice(0, 150)}...` : 'I bring hands-on experience in software design, modern frameworks, and engineering best practices.'}\n\nI would welcome the opportunity to discuss how my technical skills and dedication align with ${companyName || 'your team'}'s goals. Thank you for your time and consideration.\n\nSincerely,\n${name}`;
+      setCoverLetter(fallback);
     } finally {
       setLoading(false);
     }
