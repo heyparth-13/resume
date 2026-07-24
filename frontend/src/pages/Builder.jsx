@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 
 export const Builder = () => {
-  const { resumeData, setResumeData, updateResumeData, setTemplate } = useResume();
+  const { resumeData, setResumeData, updateResumeData, setTemplate, resetToDefault, loadSampleData } = useResume();
   const [activeStep, setActiveStep] = useState(1);
   const [showPreviewMobile, setShowPreviewMobile] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
@@ -324,12 +324,30 @@ export const Builder = () => {
           <select
             value={resumeData.template_id}
             onChange={(e) => setTemplate(e.target.value)}
-            className="bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 text-xs font-semibold rounded-xl px-3 py-2 text-gray-800 dark:text-gray-200"
+            className="bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 text-xs font-semibold rounded-xl px-3 py-2 text-gray-800 dark:text-gray-200 outline-none"
           >
             {TEMPLATE_LIST.map((t) => (
               <option key={t.id} value={t.id}>{t.name}</option>
             ))}
           </select>
+
+          <button
+            onClick={resetToDefault}
+            title="Clear all fields and start fresh"
+            className="flex items-center space-x-1 px-3 py-2 rounded-xl bg-red-500/10 text-red-600 dark:text-red-400 hover:bg-red-500/20 text-xs font-bold transition-colors"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            <span>Clear Form</span>
+          </button>
+
+          <button
+            onClick={loadSampleData}
+            title="Load demo sample resume data"
+            className="flex items-center space-x-1 px-3 py-2 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 hover:bg-purple-500/20 text-xs font-bold transition-colors"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Load Sample Data</span>
+          </button>
 
           <button
             onClick={handleDownloadPdf}
