@@ -24,101 +24,11 @@ export const BonusTools = () => {
   const [targetRole, setTargetRole] = useState('Engineering Director / Principal Architect');
   const [portfolioRole, setPortfolioRole] = useState(resumeData.experience?.[0]?.title || 'Full Stack Developer');
 
-  // Results
-  const [interviewResult, setInterviewResult] = useState(null);
-  const [linkedinResult, setLinkedinResult] = useState(null);
-  const [roadmapResult, setRoadmapResult] = useState(null);
-  const [portfolioResult, setPortfolioResult] = useState(null);
-
-  // Default Fallbacks
-  const defaultRoadmap = [
-    {
-      phase: "Months 1-3: Advanced System Design & Core Mastery",
-      focus: "Master distributed systems, microservices architecture, and high-throughput data pipelines",
-      action_items: [
-        "Deep-dive into event-driven architecture, Kafka, and Redis caching strategies",
-        "Lead architectural reviews for core production features in your current team",
-        "Complete AWS / Cloud Solutions Architect certification"
-      ]
-    },
-    {
-      phase: "Months 4-6: Technical Leadership & Cross-Functional Impact",
-      focus: "Expand influence across engineering teams and mentor junior developers",
-      action_items: [
-        "Institute team-wide code quality standards, CI/CD automation, and testing guidelines",
-        "Collaborate with Product and Business leaders to map 6-month technical roadmaps",
-        "Author 2 technical blog posts or internal engineering RFCs"
-      ]
-    },
-    {
-      phase: "Months 7-9: Strategic Direction & Operational Excellence",
-      focus: "Drive organizational technical vision and cost/performance optimizations",
-      action_items: [
-        "Lead cloud cost optimization initiative reducing infrastructure spend by 20%+",
-        "Represent engineering in executive quarterly strategy and resource planning",
-        "Speak at tech meetups or host internal tech tech-talk sessions"
-      ]
-    },
-    {
-      phase: "Months 10-12: Director / Principal Architect Positioning",
-      focus: "Final transition into high-visibility leadership role",
-      action_items: [
-        "Optimize LinkedIn profile and executive summary highlighting business impact",
-        "Engage executive executive search recruiters and target high-growth opportunities",
-        "Execute high-leverage technical and behavioral leadership interviews"
-      ]
-    }
-  ];
-
-  const defaultInterview = [
-    {
-      question: `Describe a complex architectural challenge you faced as a ${interviewRole} and how you solved it.`,
-      tip: "Use the STAR method: Situation, Task, Action (emphasize your specific technical contribution), and Result (quantifiable metrics like 40% latency reduction)."
-    },
-    {
-      question: "How do you approach performance diagnostics and resolving system bottlenecks?",
-      tip: "Mention APM tools, profiling, database indexing, caching strategies, and load testing methodology."
-    },
-    {
-      question: "Tell me about a technical disagreement you had with team members or stakeholders.",
-      tip: "Focus on active listening, benchmark testing, data-driven decisions, and maintaining team alignment."
-    },
-    {
-      question: "How do you ensure zero-downtime deployments for mission-critical services?",
-      tip: "Discuss blue-green deployments, canary releases, backward-compatible DB migrations, and automated rollbacks."
-    },
-    {
-      question: "How do you evaluate and integrate new AI/tech frameworks into legacy codebases?",
-      tip: "Explain proof-of-concept testing, risk mitigation, developer training, and incremental rollout."
-    }
-  ];
-
-  const defaultLinkedin = {
-    optimized_headline: `Senior ${linkedinHeadline} | Building Scalable AI & Cloud Architectures | Tech Speaker`,
-    optimized_about: `🚀 Results-driven Engineering Leader with expertise in modern web architectures, cloud infrastructure, and AI systems.\n\nProven track record of building high-throughput microservices, optimizing P99 API latencies, and leading cross-functional teams.\n\nKey Competencies:\n• System Architecture & API Design\n• Performance Optimization & Cloud Engineering\n• Technical Leadership & Agile Delivery\n\nContact me to connect on exciting engineering opportunities!`,
-    search_keywords: ["Software Engineering", "Full Stack", "System Design", "Cloud Infrastructure", "Agile", "FastAPI", "React"]
-  };
-
-  const defaultPortfolio = [
-    {
-      title: "Real-time Collaborative Canvas Workspace",
-      description: "A high-performance real-time collaboration tool supporting multi-user canvas drawing with conflict-free data synchronization.",
-      tech_stack: ["React", "WebSockets", "Node.js", "Redis"],
-      features: ["Live multi-user cursor tracking", "CRDT data sync algorithm", "Session recording & SVG export"]
-    },
-    {
-      title: "AI Log & Metric Anomaly Engine",
-      description: "An automated ingestion pipeline and interactive dashboard that detects anomalies in high-throughput log streams using ML models.",
-      tech_stack: ["Python", "FastAPI", "Elasticsearch", "Scikit-Learn"],
-      features: ["High-throughput log stream processing", "Real-time outlier detection model", "Instant Slack & Webhook alerts"]
-    },
-    {
-      title: "Decoupled Microservices E-Commerce Platform",
-      description: "A distributed microservices architecture built for heavy transaction volume, featuring asynchronous queues and fault tolerance.",
-      tech_stack: ["Docker", "Kubernetes", "PostgreSQL", "RabbitMQ"],
-      features: ["Distributed saga transaction processing", "Real-time inventory management service", "API Gateway & OAuth2 authentication"]
-    }
-  ];
+  // Results (Pre-populated with rich defaults for instant user value)
+  const [interviewResult, setInterviewResult] = useState(defaultInterview);
+  const [linkedinResult, setLinkedinResult] = useState(defaultLinkedin);
+  const [roadmapResult, setRoadmapResult] = useState(defaultRoadmap);
+  const [portfolioResult, setPortfolioResult] = useState(defaultPortfolio);
 
   // Handlers
   const handleInterviewPrep = async () => {
@@ -128,13 +38,15 @@ export const BonusTools = () => {
         job_title: interviewRole,
         skills: Object.values(resumeData.skills || {}).flat()
       });
-      if (res.data?.questions && Array.isArray(res.data.questions) && res.data.questions.length > 0) {
-        setInterviewResult(res.data.questions);
+      const data = res.data?.content || res.data;
+      const questions = data?.questions || (Array.isArray(data) ? data : null);
+      if (questions && questions.length > 0) {
+        setInterviewResult(questions);
       } else {
         setInterviewResult(defaultInterview);
       }
     } catch (e) {
-      console.error(e);
+      console.warn("Backend interview prep error, using default:", e);
       setInterviewResult(defaultInterview);
     } finally {
       setLoading(false);
@@ -148,13 +60,14 @@ export const BonusTools = () => {
         summary: resumeData.summary || 'Senior Engineer building scalable web solutions.',
         headline: linkedinHeadline
       });
-      if (res.data?.optimized_headline) {
-        setLinkedinResult(res.data);
+      const data = res.data?.content || res.data;
+      if (data?.optimized_headline) {
+        setLinkedinResult(data);
       } else {
         setLinkedinResult(defaultLinkedin);
       }
     } catch (e) {
-      console.error(e);
+      console.warn("Backend linkedin optimizer error, using default:", e);
       setLinkedinResult(defaultLinkedin);
     } finally {
       setLoading(false);
@@ -168,14 +81,15 @@ export const BonusTools = () => {
         current_role: resumeData.experience?.[0]?.title || 'Software Developer',
         target_role: targetRole
       });
-      const dataArr = res.data?.roadmap || (Array.isArray(res.data) ? res.data : null);
-      if (dataArr && dataArr.length > 0) {
-        setRoadmapResult(dataArr);
+      const data = res.data?.content || res.data;
+      const roadmap = data?.roadmap || (Array.isArray(data) ? data : null);
+      if (roadmap && roadmap.length > 0) {
+        setRoadmapResult(roadmap);
       } else {
         setRoadmapResult(defaultRoadmap);
       }
     } catch (e) {
-      console.error(e);
+      console.warn("Backend roadmap error, using default:", e);
       setRoadmapResult(defaultRoadmap);
     } finally {
       setLoading(false);
@@ -189,13 +103,15 @@ export const BonusTools = () => {
         job_title: portfolioRole,
         skills: Object.values(resumeData.skills || {}).flat()
       });
-      if (res.data?.projects && Array.isArray(res.data.projects) && res.data.projects.length > 0) {
-        setPortfolioResult(res.data.projects);
+      const data = res.data?.content || res.data;
+      const projects = data?.projects || (Array.isArray(data) ? data : null);
+      if (projects && projects.length > 0) {
+        setPortfolioResult(projects);
       } else {
         setPortfolioResult(defaultPortfolio);
       }
     } catch (e) {
-      console.error(e);
+      console.warn("Backend portfolio generator error, using default:", e);
       setPortfolioResult(defaultPortfolio);
     } finally {
       setLoading(false);
