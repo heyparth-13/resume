@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
-export const sampleResumeData = {
+export const initialResumeData = {
   title: "Senior Full Stack Resume",
   template_id: "ats-professional",
   full_name: "Alex Morgan",
@@ -97,57 +97,13 @@ export const sampleResumeData = {
   }
 };
 
-export const initialResumeData = {
-  title: "My Resume",
-  template_id: "ats-professional",
-  full_name: "",
-  email: "",
-  phone: "",
-  address: "",
-  linkedin: "",
-  github: "",
-  portfolio: "",
-  photo_url: "",
-  summary: "",
-  objective: "",
-  experience: [],
-  education: [],
-  projects: [],
-  skills: {
-    technical: [],
-    soft: [],
-    languages: [],
-    frameworks: [],
-    databases: [],
-    tools: []
-  },
-  certifications: [],
-  achievements: [],
-  languages: [],
-  custom_sections: [],
-  theme_config: {
-    primaryColor: "#2563eb",
-    secondaryColor: "#475569",
-    fontFamily: "Inter",
-    fontSize: "medium",
-    spacing: "normal"
-  }
-};
-
 const ResumeContext = createContext();
 
 export const ResumeProvider = ({ children }) => {
   const [resumeData, setResumeData] = useState(() => {
     const saved = localStorage.getItem('active_resume');
     if (saved) {
-      try { 
-        const parsed = JSON.parse(saved);
-        // If parsed data matches default sample name, reset to blank
-        if (parsed.full_name === "Alex Morgan") {
-          return initialResumeData;
-        }
-        return parsed;
-      } catch (e) { console.error(e); }
+      try { return JSON.parse(saved); } catch (e) { console.error(e); }
     }
     return initialResumeData;
   });
@@ -175,10 +131,6 @@ export const ResumeProvider = ({ children }) => {
     setResumeData(initialResumeData);
   };
 
-  const loadSampleData = () => {
-    setResumeData(sampleResumeData);
-  };
-
   return (
     <ResumeContext.Provider value={{
       resumeData,
@@ -186,9 +138,7 @@ export const ResumeProvider = ({ children }) => {
       updateResumeData,
       updateThemeConfig,
       setTemplate,
-      resetToDefault,
-      loadSampleData,
-      sampleResumeData
+      resetToDefault
     }}>
       {children}
     </ResumeContext.Provider>
