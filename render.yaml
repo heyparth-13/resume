@@ -12,7 +12,7 @@ services:
         sync: false
 
   # React Frontend Static Site
-  - type: static_site
+  - type: static
     name: resumai-frontend
     rootDir: frontend
     buildCommand: npm install && npm run build
